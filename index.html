@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Для тебя, прелесть ❤️</title>
+    <script src="https://jsdelivr.net"></script>
+    <style>
+        @import url('https://googleapis.com');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Nunito', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #a1c4fd 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Плавающие сердечки на фоне */
+        .bg-hearts {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            font-size: 24px;
+            animation: floatUp linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) rotate(0deg); opacity: 0.8; }
+            100% { transform: translateY(-110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* Основная карточка */
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 32px;
+            padding: 24px 20px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 50px rgba(255, 75, 114, 0.25);
+            text-align: center;
+            z-index: 10;
+            border: 3px solid #fff;
+            transition: transform 0.3s ease;
+        }
+
+        h1 {
+            font-size: 24px;
+            font-weight: 900;
+            color: #ff3b6b;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 18px;
+        }
+
+        /* Переключатель персонажей */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 6px;
+            border: none;
+            border-radius: 16px;
+            background: #f0f2f5;
+            color: #555;
+            font-weight: 800;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .tab-btn.active {
+            background: #ff3b6b;
+            color: white;
+            box-shadow: 0 6px 15px rgba(255, 59, 107, 0.35);
+            transform: translateY(-2px);
+        }
+
+        /* Сцена с персонажем */
+        .stage {
+            background: linear-gradient(180deg, #fff5f7 0%, #ffe3e8 100%);
+            border-radius: 24px;
+            padding: 20px 10px;
+            margin-bottom: 18px;
+            position: relative;
+            min-height: 250px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed #ffb3c6;
+        }
+
+        /* Облачко речи */
+        .speech-bubble {
+            background: white;
+            padding: 12px 18px;
+            border-radius: 20px;
+            font-weight: 800;
+            font-size: 16px;
+            color: #333;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.08);
+            margin-bottom: 14px;
+            position: relative;
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .speech-bubble::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 8px 8px 0;
+            border-style: solid;
+            border-color: white transparent transparent transparent;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* Анимация персонажа */
+        .character-svg {
+            width: 140px;
+            height: 140px;
+            animation: bounce 2s infinite ease-in-out;
+        }
+
+        .group-stage {
+            display: flex;
+            justify-content: center;
+            align-items: flex-end;
+            gap: 4px;
+        }
+
+        .group-stage .character-svg {
+            width: 105px;
+            height: 105px;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .heart-hands {
+            animation: pulseHeart 1s infinite alternate;
+            transform-origin: center;
+        }
+
+        @keyframes pulseHeart {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.15); }
+        }
+
+        /* Главная кнопка финала */
+        .finale-btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 20px;
+            background: linear-gradient(45deg, #ff3b6b, #ff758c);
+            color: white;
+            font-size: 17px;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 10px 25px rgba(255, 59, 107, 0.4);
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .finale-btn:active {
+            transform: scale(0.96);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-hearts" id="bgHearts"></div>
+
+    <div class="card">
+        <h1>Для тебя ❤️</h1>
+        <p class="subtitle">Нажми на героя или запусти общий финал!</p>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="selectChar('miguel', this)">🎸 Мигель</button>
+            <button class="tab-btn" onclick="selectChar('johnny', this)">🎒 Джонни</button>
+            <button class="tab-btn" onclick="selectChar('vector', this)">👓 Вектор</button>
+        </div>
+
+        <div class="stage" id="stage">
+            <div class="speech-bubble" id="speech">«Люблю тебя! Помни обо мне ❤️»</div>
+            <div id="avatarContainer"></div>
+        </div>
+
+        <button class="finale-btn" onclick="triggerFinale()">
+            🎉 Все вместе + Хлопушки! ❤️
+        </button>
+    </div>
+
+    <script>
+        // Векторные персонажи с руками-сердечком
+        const characters = {
+            miguel: {
+                speech: "«Люблю тебя так же сильно, как музыку! ❤️»",
+                svg: `
+                <svg class="character-svg" viewBox="0 0 200 200">
+                    <!-- Красный капюшон -->
+                    <circle cx="100" cy="105" r="70" fill="#e63946"/>
+                    <!-- Лицо -->
+                    <circle cx="100" cy="105" r="52" fill="#e0a986"/>
+                    <!-- Волосы -->
+                    <path d="M52 90 Q60 45 105 50 Q145 52 148 90 Q130 70 100 72 Q70 70 52 90 Z" fill="#2b1b17"/>
+                    <!-- Глаза -->
+                    <circle cx="82" cy="100" r="7" fill="#2b1b17"/>
+                    <circle cx="84" cy="98" r="2.5" fill="#fff"/>
+                    <circle cx="118" cy="100" r="7" fill="#2b1b17"/>
+                    <circle cx="120" cy="98" r="2.5" fill="#fff"/>
+                    <!-- Румянец -->
+                    <ellipse cx="72" cy="112" rx="7" ry="4" fill="#ff758f" opacity="0.6"/>
+                    <ellipse cx="128" cy="112" rx="7" ry="4" fill="#ff758f" opacity="0.6"/>
+                    <!-- Улыбка -->
+                    <path d="M88 120 Q100 132 112 120" stroke="#2b1b17" stroke-width="4" fill="none" stroke-linecap="round"/>
+                    <!-- Красная толстовка -->
+                    <path d="M45 185 Q100 150 155 185 Z" fill="#d62828"/>
+                    <!-- Руки и сердечко -->
+                    <g class="heart-hands">
+                        <path d="M100 165 C85 148 65 158 82 175 L100 190 L118 175 C135 158 115 148 100 165 Z" fill="#ff1e56" stroke="#fff" stroke-width="3"/>
+                    </g>
+                </svg>`
+            },
+            johnny: {
+                speech: "«Дзынь! Кажется, у нас настоящий дзынь. Люблю тебя! ❤️»",
+                svg: `
+                <svg class="character-svg" viewBox="0 0 200 200">
+                    <!-- Рыжие кудри -->
+                    <circle cx="70" cy="65" r="25" fill="#e85d04"/>
+                    <circle cx="100" cy="55" r="28" fill="#f48c06"/>
+                    <circle cx="130" cy="65" r="25" fill="#e85d04"/>
+                    <circle cx="60" cy="90" r="20" fill="#dc2f02"/>
+                    <circle cx="140" cy="90" r="20" fill="#dc2f02"/>
+                    <!-- Лицо -->
+                    <rect x="65" y="65" width="70" height="80" rx="35" fill="#ffcdb2"/>
+                    <!-- Зелёная повязка -->
+                    <rect x="64" y="75" width="72" height="10" rx="4" fill="#2b9348"/>
+                    <!-- Глаза -->
+                    <circle cx="84" cy="102" r="6" fill="#1d3557"/>
+                    <circle cx="86" cy="100" r="2" fill="#fff"/>
+                    <circle cx="116" cy="102" r="6" fill="#1d3557"/>
+                    <circle cx="118" cy="100" r="2" fill="#fff"/>
+                    <!-- Веснушки -->
+                    <circle cx="75" cy="112" r="1.5" fill="#d08c60"/>
+                    <circle cx="80" cy="115" r="1.5" fill="#d08c60"/>
+<html> 
